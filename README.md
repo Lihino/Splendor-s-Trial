@@ -36,44 +36,9 @@ splendor-trial-activation/
 └── README.md
 ```
 
-> **Note on data:** The raw dataset is not committed to this repository. Download `DA_task.csv` from the challenge Google Drive folder and place it at `data/DA_task.csv` before running the notebook.
-
 ---
 
-## Setup & Reproducibility
-
-### Prerequisites
-- Python 3.10+
-- pip
-
-### Installation
-
-```bash
-git clone https://github.com/<your-handle>/splendor-trial-activation.git
-cd splendor-trial-activation
-pip install -r requirements.txt
-```
-
-### Running the Analysis
-
-```bash
-# Place DA_task.csv in data/
-cd notebooks
-python task1_eda_and_conversion_analysis.py
-```
-
-All charts and outputs are saved to `outputs/`. The script runs end-to-end without manual intervention.
-
-### SQL Models
-
-SQL models are written in dbt-compatible syntax. To run against your own warehouse:
-
-```bash
-dbt run --select stg_trial_events mart_trial_goals mart_trial_activation
-dbt test
-```
-
-If not using dbt, the SQL is standard ANSI-compatible with minor dialect adjustments (replace `{{ ref(...) }}` and `{{ source(...) }}` with your actual table references).
+All charts and outputs are saved to `outputs/`. 
 
 ---
 
