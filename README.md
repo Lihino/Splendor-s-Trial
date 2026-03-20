@@ -1,6 +1,5 @@
 # Splendor Analytics — Trial Activation Challenge
 
-**Grand Prize: ₦100,000 | Hosted by Splendor Analytics**
 
 ---
 
@@ -82,16 +81,19 @@ If not using dbt, the SQL is standard ANSI-compatible with minor dialect adjustm
 
 ### 1. Conversion Rate
 Overall trial-to-paid conversion: **21.3%** (206/966 organisations) — consistent with the product team's estimate.
+<img width="357" height="345" alt="image" src="https://github.com/user-attachments/assets/5e3dcd4c-48e6-40f4-af0a-8a8c19c279e8" />
 
 ### 2. ⚠ In-App Behaviour Does Not Predict Conversion
 Logistic regression AUC = **0.503** — no better than random chance.
 No single activity passes statistical significance (all chi-square p > 0.05).
 This is not a data quality issue; it is a genuine finding.
 
+
 ### 3. Conversion is Deadline-Driven
 **64.1% of conversions occur in the last 2 days of the 30-day trial.**
 Only 8.3% of organisations convert 10+ days before trial end.
 The conversion decision is driven by trial expiry (pricing/procurement), not in-app engagement.
+<img width="417" height="337" alt="image" src="https://github.com/user-attachments/assets/1f5a938f-18ed-45ee-b941-81f3660486cd" />
 
 ### 4. Scheduling is the Non-Negotiable Gateway
 0% conversion rate among the 118 organisations that never created a shift.
@@ -100,6 +102,7 @@ But creating shifts does not guarantee conversion.
 ### 5. Most Organisations are Single-Module Users
 72% of organisations used only the scheduling module.
 Cross-module adoption is very low — only 3 organisations used all 5 modules.
+<img width="386" height="326" alt="image" src="https://github.com/user-attachments/assets/fecc58ba-fd71-4562-98af-95a987e4ecda" />
 
 ---
 
@@ -114,8 +117,10 @@ Goals are defined using **product-value logic** (not statistical prediction), an
 | G3: Scheduling Workflow Depth | Shift approved, template applied, or availability set | ≥1 event | 25.6% |
 | G4: Time Tracking Initiated | At least 1 punch-in recorded | ≥1 event | 21.8% |
 | G5: Team Interaction | Message sent or absence request created | ≥1 event | 16.5% |
+<img width="702" height="471" alt="image" src="https://github.com/user-attachments/assets/8e87a319-e34a-465f-99db-17b028fe475e" />
 
 **Trial Activation** = All 5 goals completed.
+<img width="715" height="472" alt="image" src="https://github.com/user-attachments/assets/14a9443d-6038-4dec-989e-297a23b35db8" />
 
 ---
 
@@ -137,19 +142,6 @@ Raw Source
 3. **Activate Time Clock in Week 1** — Only 21.8% of orgs use it. A guided onboarding prompt would increase cross-module adoption and switching costs.
 4. **Test trial goals via experiment** — The 5 goals are hypotheses. Run a guided-activation cohort vs. control to measure conversion impact.
 5. **Investigate Communications module** — Orgs using it have a lower conversion rate (16.6% vs 22.2% baseline). This counterintuitive signal warrants investigation.
-
----
-
-## Grading Criteria Coverage
-
-| Criterion | Addressed in |
-|-----------|-------------|
-| Data Cleaning & Exploration | `notebooks/task1_eda_and_conversion_analysis.py` — Sections 1 & 2 |
-| Conversion Driver Analysis | `notebooks/task1_eda_and_conversion_analysis.py` — Section 3 |
-| Trial Goal Definition | `notebooks/task1_eda_and_conversion_analysis.py` — Section 4 |
-| SQL Model Quality | `sql/staging/`, `sql/marts/`, `sql/schema.yml` |
-| Descriptive Analytics & Product Metrics | `notebooks/task1_eda_and_conversion_analysis.py` — Section 5 |
-| Repo Structure & Code Quality | This repository |
 
 ---
 
