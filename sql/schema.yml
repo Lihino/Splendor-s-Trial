@@ -1,0 +1,146 @@
+version: 2
+
+sources:
+  - name: splendor_raw
+    description: "Raw event data from Splendor Analytics' trial platform."
+    tables:
+      - name: da_task
+        description: >
+          Behavioural event log for organisations that started a 30-day free trial
+          between January and March 2024. Each row is a single product event.
+        columns:
+          - name: organization_id
+            description: Unique identifier for each trialling organisation.
+            tests: [not_null]
+          - name: activity_name
+            description: Name of the in-app activity performed.
+            tests: [not_null]
+          - name: timestamp
+            description: UTC timestamp of when the activity occurred.
+            tests: [not_null]
+          - name: converted
+            description: Whether the organisation converted to a paying customer.
+            tests: [not_null]
+          - name: converted_at
+            description: Timestamp of conversion. Null for non-converting orgs.
+          - name: trial_start
+            description: When the 30-day trial began.
+          - name: trial_end
+            description: Trial expiry date (trial_start + 30 days).
+
+models:
+
+  - name: stg_trial_events
+    description: >
+      Cleaned, deduplicated event log. Removes exact duplicates
+      (67,631 rows removed from the raw dataset — 39.7% of raw volume),
+      parses timestamps, and adds temporal derived fields.
+    config:
+      materialized: view
+    columns:
+      - name: organization_id
+        description: Unique identifier for the trialling organisation.
+        tests: [not_null]
+      - name: activity_name
+        description: Lowercased activity name.
+        tests: [not_null]
+      - name: event_at
+        description: Parsed UTC timestamp of the event.
+        tests: [not_null]
+      - name: trial_start_at
+        description: Trial start timestamp.
+      - name: trial_end_at
+        description: Trial end timestamp (trial_start + 30 days).
+      - name: is_converted
+        description: Boolean — did the organisation convert?
+      - name: converted_at
+        description: Conversion timestamp; null for non-converters.
+      - name: trial_day_number
+        description: "Day of trial (0-indexed). Day 0 = trial start day."
+      - name: trial_length_days
+        description: Total trial length in days (always 30 in this dataset).
+      - name: product_module
+        description: >
+          Module classification of the activity.
+          One of: scheduling, timeclock, absence, payroll, communications, other.
+
+  - name: mart_trial_goals
+    description: >
+      Organisation-grain mart tracking completion of each of the 5 defined
+      trial goals. Goals are defined using product-value logic (not statistical
+      prediction) — see analysis notebook for full rationale and limitations.
+    config:
+      materialized: table
+    tests:
+      - unique:
+          column_name: organization_id
+      - not_null:
+          column_name: organization_id
+    columns:
+      - name: organization_id
+        description: Primary key. One row per trialling organisation.
+        tests: [not_null, unique]
+      - name: trial_start_at
+        description: When the trial began.
+      - name: trial_end_at
+        description: When the trial ended.
+      - name: is_converted
+        description: Whether the org converted to paid.
+      - name: converted_at
+        description: Conversion timestamp; null for non-converters.
+      - name: goal_1_first_shift_created
+        description: "True if the org created ≥1 shift (Scheduling.Shift.Created)."
+      - name: goal_2_mobile_schedule_loaded
+        description: "True if the org loaded the mobile schedule ≥3 times."
+      - name: goal_3_scheduling_workflow_depth
+        description: "True if the org approved a shift, applied a template, or set availability."
+      - name: goal_4_time_tracking_initiated
+        description: "True if at least one punch-in event was recorded."
+      - name: goal_5_team_interaction
+        description: "True if at least one message was sent or absence request created."
+      - name: goals_completed_count
+        description: Total goals met (integer 0–5).
+        tests: [not_null]
+      - name: dbt_updated_at
+        description: Timestamp when the model was last refreshed.
+
+  - name: mart_trial_activation
+    description: >
+      Organisation-grain mart indicating whether each trialling organisation
+      has achieved full Trial Activation (all 5 goals completed).
+      This is the primary mart for tracking activation status at scale
+      in production dashboards.
+    config:
+      materialized: table
+    tests:
+      - unique:
+          column_name: organization_id
+      - not_null:
+          column_name: organization_id
+    columns:
+      - name: organization_id
+        description: Primary key. One row per trialling organisation.
+        tests: [not_null, unique]
+      - name: is_trial_activated
+        description: "True if all 5 trial goals were completed."
+        tests: [not_null]
+      - name: activation_tier
+        description: >
+          Categorical label for activation depth.
+          One of: 'Fully Activated', 'Partially Activated',
+          'Minimal Engagement', 'No Engagement'.
+      - name: activation_conversion_segment
+        description: >
+          Four-way segmentation of activation × conversion outcome:
+          'Activated & Converted', 'Activated But Did Not Convert',
+          'Converted Without Full Activation', 'Neither Activated Nor Converted'.
+      - name: days_to_activation
+        description: >
+          For fully activated orgs: approximate days from trial start
+          to completing the last goal. Null for non-activated orgs.
+      - name: trial_days_remaining_at_activation
+        description: >
+          For fully activated orgs: trial days remaining at activation.
+          Positive = activated before trial end. Null for non-activated orgs.
+      - name: dbt_updated_at
+        description: Timestamp when the model was last refreshed.
